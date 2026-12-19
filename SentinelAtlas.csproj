@@ -1,0 +1,26 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>MTitan</Author>
+    <Name>Sentinel Atlas</Name>
+    <Punchline>Explore each territory and track unfinished objectives.</Punchline>
+    <Description>Browse zones, map local objectives and pin discoveries. Use /satlas to open Sentinel Atlas. Works independently of Sentinel Hub.</Description>
+    <RepoUrl>https://github.com/MarshalTitan/SentinelAtlas</RepoUrl>
+    <IconUrl>https://raw.githubusercontent.com/MarshalTitan/SentinelAtlas/main/assets/icon.png</IconUrl>
+    <Tags>sentinel;utility;atlas</Tags>
+    <SupportsProfiles>true</SupportsProfiles>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/$(MSBuildProjectName)</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+    <InternalsVisibleTo Include="Tests" />
+    <None Include="assets/icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="MarshalTitan.SentinelCore" Version="[0.7.0.1]" />
+    <PackageReference Include="MarshalTitan.SentinelCore.UI" Version="[0.7.0.1]" />
+  </ItemGroup>
+</Project>

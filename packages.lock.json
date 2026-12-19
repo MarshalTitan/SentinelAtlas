@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "DalamudPackager": {
+        "type": "Direct",
+        "requested": "[15.0.0, )",
+        "resolved": "15.0.0",
+        "contentHash": "411vwC8/X8Z/sQ2TI6v3SvOn66xFPeOjFn3Zn+h0d3Ox2t1kFm66AhDvmx/qcMwVrR+Hidxj0dadpQ2dgyXMBQ=="
+      },
+      "DotNet.ReproducibleBuilds": {
+        "type": "Direct",
+        "requested": "[1.2.39, )",
+        "resolved": "1.2.39",
+        "contentHash": "fcFN01tDTIQqDuTwr1jUQK/geofiwjG5DycJQOnC72i1SsLAk1ELe+apBOuZ11UMQG8YKFZG1FgvjZPbqHyatg=="
+      },
+      "MarshalTitan.SentinelCore": {
+        "type": "Direct",
+        "requested": "[0.7.0.1, 0.7.0.1]",
+        "resolved": "0.7.0.1",
+        "contentHash": "BWx9v+34AIDHPOssvnQPaGtf981ICzdxnQzW+vdR6E2PNLQLOkH/yYdCSww+ZxLZXrZb1cpQQtsO0nQqVc4ZhQ=="
+      },
+      "MarshalTitan.SentinelCore.UI": {
+        "type": "Direct",
+        "requested": "[0.7.0.1, 0.7.0.1]",
+        "resolved": "0.7.0.1",
+        "contentHash": "p1+uWPUQwOnvaKNp+F8eV20/dWwDRE49ShEOWYt4zG5uZr7oz9AdjdQQHfMQ9qfEpaz0JvGCZGZRfDJtTS70wA==",
+        "dependencies": {
+          "MarshalTitan.SentinelCore": "0.7.0.1"
+        }
+      }
+    }
+  }
+}
