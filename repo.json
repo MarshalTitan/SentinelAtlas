@@ -1,0 +1,31 @@
+[
+  {
+    "Author": "MTitan",
+    "Name": "Sentinel Atlas",
+    "InternalName": "SentinelAtlas",
+    "AssemblyVersion": "0.1.0.0",
+    "Description": "Browse zones, map local objectives and pin discoveries. Use /satlas to open Sentinel Atlas. Works independently of Sentinel Hub.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/MarshalTitan/SentinelAtlas",
+    "Tags": [
+      "sentinel",
+      "utility",
+      "atlas"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "IconUrl": "https://raw.githubusercontent.com/MarshalTitan/SentinelAtlas/main/assets/icon.png",
+    "Punchline": "Explore each territory and track unfinished objectives.",
+    "AcceptsFeedback": true,
+    "TestingAssemblyVersion": "0.1.0.0",
+    "TestingDalamudApiLevel": 15,
+    "SupportsProfiles": true,
+    "DownloadLinkInstall": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.0.0/SentinelAtlas.zip",
+    "DownloadLinkUpdate": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.0.0/SentinelAtlas.zip",
+    "DownloadLinkTesting": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.0.0/SentinelAtlas.zip",
+    "LastUpdate": 1797723779
+  }
+]
