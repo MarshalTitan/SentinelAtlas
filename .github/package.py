@@ -64,10 +64,21 @@ def artwork(mode):
         if len(files) != 701 or len(json.loads(hub.read("Assets/Zones/manifest.json"))["byTerritoryId"]) != 1126:
             raise ValueError("Incomplete territory illustrations")
         if mode == "check":
-            with zipfile.ZipFile(installer, "a") as output:
-                existing = set(output.namelist())
-                for key in sorted(files - existing):
+            # Rebuild the directory and local headers together. Appending on Windows
+            # can rewrite backslashes in central names while leaving local names intact.
+            next_file = installer.with_suffix(".verified")
+            with zipfile.ZipFile(installer) as source_zip, zipfile.ZipFile(next_file, "w") as output:
+                for item in source_zip.infolist():
+                    key = item.filename.replace(chr(92), "/")
+                    data = source_zip.read(item)
+                    if key in files:
+                        if data != hub.read(key):
+                            raise ValueError("Existing artwork mismatch " + key)
+                    else:
+                        output.writestr(key, data, compress_type=zipfile.ZIP_DEFLATED)
+                for key in sorted(files):
                     output.writestr(key, hub.read(key))
+            next_file.replace(installer)
         if mode != "prepare":
             with zipfile.ZipFile(installer) as package:
                 for key in files:
@@ -92,7 +103,7 @@ def validate(libraries):
         files = zone_assets | set(libraries) | {name + ext for ext in (".json", ".dll", ".deps.json")} | {"assets/icon.png"}
         paths = {key.replace(chr(92), "/"): key for key in z.namelist()}
         if len(paths) != len(z.namelist()) or files != set(paths) or z.testzip() is not None:
-            raise ValueError(z.namelist())
+            raise ValueError((files - set(paths), set(paths) - files, len(paths), len(z.namelist()), z.testzip()))
         for dll, expected in libraries.items():
             if z.read(dll) != expected:
                 raise ValueError("Embedded " + dll + " differs from public package")
