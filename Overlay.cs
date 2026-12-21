@@ -66,7 +66,7 @@ internal sealed partial class Feature
                     new(opacity, value => { j.OverlayOpacity = value; SaveSoon(); }, SaveSoon), mini,
                     () => { j.OverlayMinimized = !mini; SaveSoon(); },
                     () => { j.Overlay = false; SaveSoon(); },
-                    body => DrawPins(body, j), settings.Theme == Theme, j.Locked);
+                    body => DrawPins(body, j), SentinelCore.UI.Appearance.Resolve(settings.Theme) == Theme, j.Locked);
                 var actual = ImGui.GetWindowSize();
                 var offset = ImGui.GetWindowPos() - origin;
                 var location = Vector2.Clamp(offset, Vector2.Zero, Vector2.Max(Vector2.Zero, extent - actual));
@@ -98,7 +98,7 @@ internal sealed partial class Feature
                 if (atlas.Status(row, j) != State.Complete)
                     pins.Add((row.Name, row.At?.Coords ?? atlas.Zones[row.Zone].Name));
         }
-        uint accent = settings.Theme == Theme ? Mint : Blue;
+        uint accent = SentinelCore.UI.Appearance.Resolve(settings.Theme) == Theme ? Mint : Blue;
         int first = Math.Max(0, (int)(ImGui.GetScrollY() / c.Scale / 45) - 1);
         int end = Math.Min(pins.Count, first + (int)(c.Height / 45) + 4);
         for (int i = first; i < end; i++)
