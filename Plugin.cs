@@ -12,12 +12,18 @@ namespace SentinelAtlas;
 
 public sealed class Settings : SentinelPreferences
 {
+    public bool RoutePage {get;set;}
     public Dictionary<string, Journal> Characters { get; set; } = [];
     internal Journal Open(ulong id)
     {
         ArgumentOutOfRangeException.ThrowIfZero(id);
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"SentinelAtlas/{id:X16}")));
         if (!Characters.TryGetValue(key,out var j) || j==null) Characters[key]=j=new();
+        j.Speed=Math.Clamp(j.Speed,1,30);
+        j.Delay=Math.Clamp(j.Delay,0,300);
+        j.Routes=(j.Routes??[]).Where(p=>p.Key.Length is >0 and <=40 && !p.Key.Any(char.IsControl) &&
+            p.Value is {Count:>0 and <=48} && p.Value.All(x=>x is {Length:>0 and <=48}))
+            .Take(16).ToDictionary(p=>p.Key,p=>p.Value);
         return j;
     }
 }
@@ -38,6 +44,7 @@ public sealed class Plugin : IDalamudPlugin
             host = new SentinelHost(pi, commands, "SentinelAtlas", "Sentinel Atlas", "/satlas",
                 settings, feature.SaveSoon, feature.Pages, feature.Draw, feature.ExtraDraw, feature.Command, feature.Summary);
             feature.Fonts=host.Fonts;
+            feature.ConnectPlanning(pi,commands,host.Reveal);
         }
         catch { feature.Dispose(); throw; }
         try
@@ -87,6 +94,7 @@ internal sealed partial class Feature : IDisposable
     {
         settings=options;save=persist;this.framework=framework;this.client=client;this.player=player;ipc=pi;this.data=data;
         this.gui=gui;this.unlock=unlock;textures=texture;this.condition=condition;this.objects=objects;this.fates=fates;
+        if(!settings.RoutePage){if(settings.Page==7)settings.Page=8;settings.RoutePage=true;SaveSoon();}
         art=texture==null ? new(static()=>default):new(texture,Path.Combine(pi?.AssemblyLocation?.DirectoryName??"", "Assets","Zones","manifest.json"));
         if(client!=null){client.Logout+=Logout;client.TerritoryChanged+=Travel;}
         if(framework!=null) framework.Update+=Update;
@@ -98,7 +106,7 @@ internal sealed partial class Feature : IDisposable
         Flush();character=id;
         Book=id==0?null:settings.Open(id);
         notice="";tickAt=0;
-        ClearRoute();markers=[];atlas.Clear();offerPage.Clear();
+        ForgetTrip();ClearRoute();markers=[];atlas.Clear();offerPage.Clear();
         selected=null;shared=null;query=mapQuery=pendingQuery="";
         pins.Clear();overlayFirst=true;overlayRefreshAt=0;
         scan=localScan=offset=browseAt=expansion=region=status=layer=0;
@@ -126,7 +134,7 @@ internal sealed partial class Feature : IDisposable
             else { _ = task.Exception; failed=true; }
             loading=null;
         }
-        if(!Ready) { if(shared!=null)Invalidate();shared=null;here=null;return; }
+        if(!Ready) { if(mutualTrip)ForgetTrip(); if(shared!=null)Invalidate();shared=null;here=null;return; }
         if(now>=tickAt)
         {
             tickAt=now+1000;
@@ -139,13 +147,14 @@ internal sealed partial class Feature : IDisposable
             var p=objects!.LocalPlayer!.Position;
             here=atlas.Maps.GetValueOrDefault(currentMap)?.FromWorld(p.X,p.Z);
             if((book.Overlay || now<lastRead+2500) && atlas.Zones.Count>0) ReadFates();
-            if(book.Duo && settings.Page==5 && now<lastRead+2500) LoadShared();
+            if(book.Duo && (settings.Page is 5 or 7) && now<lastRead+2500) LoadShared();
             else if(shared!=null) { shared=null;Invalidate(); }
             if(lastPage=="dashboard")refreshView=0;
             Refresh();
         }
+        RouteUpdate(book);
         if(book.Overlay)BeginLoad();
-        if (now<lastRead+3000 || book.Overlay) Sample(book,now);
+        if (now<lastRead+3000 || book.Overlay || now<requestedByHub) Sample(book,now);
     }
     private void BeginLoad()
     {
@@ -175,7 +184,7 @@ internal sealed partial class Feature : IDisposable
         disposed=true;
         if(framework!=null)framework.Update-=Update;
         if(client!=null){client.Logout-=Logout;client.TerritoryChanged-=Travel;}
-        ClearRoute();shutdown.Cancel();
+        planning?.Dispose();ClearRoute();shutdown.Cancel();
         try { loading?.GetAwaiter().GetResult(); } catch { }
         shutdown.Dispose();
         Flush();

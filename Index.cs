@@ -284,7 +284,7 @@ internal sealed class Index(IDataManager data, CancellationToken token)
                 if (i.RowId==0 || i.RowId>ushort.MaxValue || entries.GetRowOrDefault(i.RowId) is not {} entry || entry.Item.RowId==0 ||
                     items.GetRowOrDefault(entry.Item.RowId) is not {} item) continue;
                 world.Add(new(tid,Entry.Gather,i.RowId,item.Name.ExtractText(),
-                    $"{b.GatheringType.ValueNullable?.Name.ExtractText()} · Lv. {b.GatheringLevel} · {p.PlaceName.ValueNullable?.Name.ExtractText()} · Log credit applies to the material.",pin,item.RowId));
+                    $"{b.GatheringType.ValueNullable?.Name.ExtractText()} · Lv. {b.GatheringLevel} · {p.PlaceName.ValueNullable?.Name.ExtractText()} · Log credit applies to the material.",pin,item.RowId){Job=b.GatheringType.RowId<2?16u:17u});
             }
         }
     }

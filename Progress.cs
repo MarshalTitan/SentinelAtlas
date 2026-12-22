@@ -71,7 +71,7 @@ internal sealed partial class Feature
         { j.Overlay=!j.Overlay; BeginLoad();Changed();return true; }
         if (args.StartsWith("find ",StringComparison.OrdinalIgnoreCase)){Locate(args[5..]);return false;}
         settings.Page=args.ToLowerInvariant() switch {
-            "dashboard"=>0,"world"=>1,"map"=>2,"objectives"=>3,"pins"=>4,"duo"=>5,"plugins"=>6,
+            "dashboard"=>0,"world"=>1,"map"=>2,"objectives"=>3,"pins"=>4,"duo"=>5,"plugins"=>6,"routes"=>7,
             "here"=>0, _=>settings.Page };
         if(args.Equals("here",StringComparison.OrdinalIgnoreCase)) Browse(current,true);
         SaveSoon();return false;

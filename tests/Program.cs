@@ -44,6 +44,18 @@ Check(z.Tally.Done==1 && z.Tally.Known==2 && world.All.Pending==1 && world.Expan
 Check(j.Discoveries.Count==0,"No initial discovery flood");
 Check(world.NearestAetheryte(c)==d && world.NearestAetheryte(a with { At=null })==null,"Verified, positioned fast travel only");
 Check(!b.IsShared(null) && !b.IsShared(new(){{"Sightseeing",[100]}}) && b.IsShared(new(){{"Sightseeing",[234]}}),"Only explicit mutual gaps");
+var leg=Itinerary.Build(world,[b,a,a],20,area.FromWorld(0,4),new());
+Check(leg.Length==2 && leg[0].Target==a && leg[1].From==a.At,"Nearest local stop first and no duplicates");
+Check(leg[1].Passes(c.At,1) && !leg[1].Passes(c.At! with {Map=12},1),"Segment projection never bridges map layers");
+Check(Itinerary.Along(world,[new Leg(a,c.At,false,null,null)]).Single()==b,"Only confirmed gaps along a segment");
+var arrival=Itinerary.Build(world,[b],0,null,new(){{456,395}}).Single();
+Check(arrival.Transfer&&arrival.Fare==395&&arrival.Arrival==d&&arrival.Distance.HasValue,"Attuned quote supports the approach");
+Check(Itinerary.Build(world,[b],0,null,new()).Single().Fare==null,"Missing fare is not free");
+Check(Itinerary.Build(world,[b,a],20,b.At,new(),true).Select(l=>l.Target.Key).SequenceEqual(
+    Itinerary.Build(world,[a,b],0,null,new(),true).Select(l=>l.Target.Key)),"Duo ordering independent of personal locations");
+var opts=new Settings{Page=7};opts.Open(6).Routes["Tour"]=[a.Key,b.Key];
+using(var migrate=new Feature(opts,()=>{}))Check(opts.RoutePage && opts.Page==8,"Preserve appearance page");
+Check(JsonConvert.DeserializeObject<Settings>(JsonConvert.SerializeObject(opts))!.Open(6).Routes["Tour"].SequenceEqual(new[]{a.Key,b.Key})&&opts.Open(7).Routes.Count==0,"Local named itinerary persists and stays separate");
 Check(world.Observe(b,State.Complete,j,at) && !world.Observe(b,State.Complete,j,at) && j.Discoveries.Count==1 && z.Tally.Missing==0,"Single confirmed discovery");
 Check(!b.IsShared(new(){{"Sightseeing",[234]}}),"Completed item removed from mutual gaps");
 j.OnlyPins=true;j.Pins.Add(a.Key);

@@ -10,7 +10,7 @@ internal sealed partial class Feature
     [
         new(0,"Explore",ObsidianIcon.Grid),new(1,"World",ObsidianIcon.Layers),new(2,"Map",ObsidianIcon.Map),
         new(3,"Objectives",ObsidianIcon.List),new(4,"My pins",ObsidianIcon.Star),new(5,"Together",ObsidianIcon.Target,true),
-        new(6,"Plugins",ObsidianIcon.Plug)
+        new(6,"Plugins",ObsidianIcon.Plug),new(7,"Routes",ObsidianIcon.Map)
     ];
     private bool allZones;
     private string zoneSearch="";
@@ -53,6 +53,7 @@ internal sealed partial class Feature
         if(page==3) {Search(c,j);return;}
         if(page==4) {Pins(c,j);return;}
         if(page==5) {Together(c,j);return;}
+        if(page==7) {Routes(c,j);return;}
         if(Zone is not {} z)
         {
             Heading(c,"Territory unavailable","No local map data for this area. Choose another territory.");
@@ -275,6 +276,10 @@ internal sealed partial class Feature
         Row("SentinelExchange","Load local vendor offers from the selected map. Review costs in Exchange.");
         Row("SentinelWorkshop","Add material drops and search crafting recipes.");
         Row("SentinelGlamour","Find outfits containing the selected piece.");
+        Row("SentinelInventory","Look up storage for a route item.");
+        Row("SentinelGoals","Match planned materials and open achievement roadmaps.");
+        Row("SentinelLeves","Match shared levequest needs when provided.");
+        Row("SentinelAzure","Review acquisition methods for Blue Magic stops.");
         Row("vnavmesh","Preview a walking route for a marker in this territory. Does not move your character.");
         float y=(ImGui.GetCursorScreenPos().Y-c.Origin.Y)/c.Scale+24;
         c.Text(atlas.Unavailable.Count>0?"Unavailable layers · "+string.Join(", ",atlas.Unavailable):"Map markers require a known position. Missing coordinates are never guessed.",

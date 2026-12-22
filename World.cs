@@ -4,6 +4,9 @@ namespace SentinelAtlas;
 
 public sealed class Journal
 {
+    public Dictionary<string,List<string>> Routes {get;set;}=[];
+    public int Speed {get;set;}=6;
+    public int Delay {get;set;}=20;
     public HashSet<string> Pins { get; set; } = [];
     public HashSet<string> Reviewed { get; set; } = [];
     public List<Unlock> Discoveries { get; set; } = [];
@@ -63,6 +66,7 @@ internal sealed record Zone(uint Id,string Name,string Region,string Expansion,u
 }
 internal sealed record Objective(uint Zone,Entry Type,uint Id,string Name,string Details,Spot? At=null,uint Item=0)
 {
+    public uint Job {get;init;} = Type switch {Entry.Fish or Entry.BigFish or Entry.FishingHole=>18u,Entry.Spell=>36u,_=>0};
     public string Key { get; } = $"{Zone}/{(int)Type}/{Id}";
     public Layer Layer => Type switch {
         Entry.Current or Entry.Aetheryte=>Layer.Flight, Entry.Quest or Entry.Unlock=>Layer.Quests,

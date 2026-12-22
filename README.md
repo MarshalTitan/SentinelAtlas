@@ -59,3 +59,11 @@ python .github/package.py check
 The packaging step verifies the fixed [Hub 0.16.0.0 release](https://github.com/MarshalTitan/SentinelHub/releases/tag/v0.16.0.0) by SHA-256 and includes its 350 panoramas, matching thumbnails and manifest with 1,126 territory IDs. No Hub DLL is copied. Users need no second download. The host loads artwork on demand through the shared bounded cache.
 
 Tests use generated fixture data and native ImGui. In game, check territory changes, multi-floor flag placement, route preview and unlocks against the client. Verify Shared FATE tab readings, a new vista completion, an achievement-list refresh, permission withdrawal, overlay persistence across restarts and a second character. Compare frame pacing while moving with the interface open and closed.
+
+## Collection routes in 0.1.1
+
+Use `/satlas routes` for a trip of up to 48 stops. Start from pins, verified local gaps, BLU or gathering job objectives, or permitted shared gaps. Planned items matches available local reservations from Workshop, Exchange, Goals, Glamour and Leves against indexed sources. Load optional vendor and drop references on the map first. Inventory, Azure, Goals and Rewind links open the corresponding tool when available.
+
+The planner keeps stops in the same territory and map together and prefers short straight lines. It suggests extra verified gaps within 60 yalms of each leg. Recalculate after moving. Times omit terrain, access checks, acquisition time and unknown distances. Fares are the game's quotes at the origin when building, not predicted prices from future locations. Each stop opens the map with its known requirements. No teleport, movement or spending is performed.
+
+Save up to 16 named personal routes per character. Duo plans use a deterministic order on each client for the same verified, consented gap set. Shared itineraries stay transient and clear when leaving Routes or losing shared readings. Hub receives verified gap suggestions, item lookup and an optional backup of speed and transfer estimates only.

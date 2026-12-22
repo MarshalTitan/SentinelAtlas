@@ -164,19 +164,31 @@ internal sealed partial class Feature
     private void Chart(ObsidianCanvas map,Area area,Journal j)
     {
         var s=map.Width;
-        map.Fill(0,0,s,s,0x122423,12);
+        map.Fill(0,0,s,s,Panel,12);
         bool loaded=Texture(map,area);
         if(!loaded)
         {
             for(int i=1;i<10;i++)
             {
                 float u=i*s/10;
-                map.Line(u,0,u,s,0x284038,1);
-                map.Line(0,u,s,u,0x284038,1);
+                map.Line(u,0,u,s,Rule,1);
+                map.Line(0,u,s,u,Rule,1);
             }
             map.Text("Coordinate grid",12,s-19,16,s-24,Silver);
         }
         map.Edge(0,0,s,s,Rule,12);
+        if(!mutualTrip)
+        foreach(var leg in trip)
+        {
+            if(leg.Target.Zone!=browse || leg.Target.At is not {} end || end.Map!=area.Id)continue;
+            var b=end.UV*s;
+            if(leg.From is {} start && start.Map==area.Id)
+            {
+                var a=start.UV*s;
+                map.Line(a.X,a.Y,b.X,b.Y,Gold,2);
+            }
+            map.Circle(b.X,b.Y,8,Gold,2);
+        }
         RouteResult();
         for(int i=1;i<line.Count;i++)
             map.Line(s*line[i-1].X,s*line[i-1].Y,s*line[i].X,s*line[i].Y,Blue,3);
@@ -188,8 +200,8 @@ internal sealed partial class Feature
         foreach(var o in markers)
         {
             var point=o.At!.UV*s;
-            var color=j.Pins.Contains(o.Key)?Gold:o.Reading switch { State.Complete=>Mint,State.Missing=>0xffa267,State.Reference=>Blue,_=>Silver};
-            map.Dot(point.X,point.Y,6,0x17201c);
+            var color=j.Pins.Contains(o.Key)?Gold:o.Reading switch { State.Complete=>Mint,State.Missing=>Gold,State.Reference=>Blue,_=>Silver};
+            map.Dot(point.X,point.Y,6,Panel);
             map.Dot(point.X,point.Y,3.8f,color);
             if(hovered && Vector2.DistanceSquared(mouse,point)<=121)
             {
@@ -205,7 +217,7 @@ internal sealed partial class Feature
         if(selected?.At is {} sel && sel.Map==area.Id)
         {
             var point=sel.UV*s;
-            map.Circle(point.X,point.Y,11,0x09120d,5);
+            map.Circle(point.X,point.Y,11,Panel,5);
             map.Circle(point.X,point.Y,11,Mint,2);
         }
         if(current==browse && here?.Map==area.Id)
