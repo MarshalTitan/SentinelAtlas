@@ -1,6 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.1.0</Version>
+    <Version>0.1.1.1</Version>
     <Author>MTitan</Author>
     <Name>Sentinel Atlas</Name>
     <Punchline>Explore each territory and track unfinished objectives.</Punchline>

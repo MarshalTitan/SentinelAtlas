@@ -12,6 +12,7 @@ internal sealed partial class Feature
         new(3,"Objectives",ObsidianIcon.List),new(4,"My pins",ObsidianIcon.Star),new(5,"Together",ObsidianIcon.Target,true),
         new(6,"Plugins",ObsidianIcon.Plug),new(7,"Routes",ObsidianIcon.Map)
     ];
+    internal bool GridView;
     private bool allZones;
     private string zoneSearch="";
     private static readonly string[] Layers=["Flight","Quests","Sightseeing","Gathering","Fishing","Hunts","Vendors","Collectibles","Achievements","Monsters","Events"];
@@ -173,13 +174,17 @@ internal sealed partial class Feature
         }
         c.Cursor(c.Width*.5f+8,110);ImGui.SetNextItemWidth((c.Width*.5f-10)*c.Scale);
         if(ImGui.Combo("##region",ref region,regions,regions.Length)){browseAt=0;Invalidate();}
-        c.Cursor(2,162);ImGui.SetNextItemWidth((c.Width-4)*c.Scale);
+        c.Cursor(2,162);ImGui.SetNextItemWidth((c.Width-175)*c.Scale);
         if(ImGui.InputTextWithHint("##zones","Search territory, region or ID",ref zoneSearch,90)){browseAt=0;Invalidate();}
+        if(c.Button("maps",GridView?"List":"Map gallery",c.Width-162,158,159,42,ObsidianIcon.Map))
+        {GridView=!GridView;browseAt=0;Invalidate();}
+        if(GridView){Gallery(c);return;}
         float y=220;
         c.Text($"{zones.Length:N0} territories",5,y,19,c.Width-10,Silver); y+=26;
         foreach(var z in zones.Skip(browseAt).Take(8))
         {
-            c.Fill(0,y,c.Width,73,z.Id==browse?0x103a2b:Panel,10);
+            c.Fill(0,y,c.Width,73,Panel,10);
+            if(z.Id==browse)c.Edge(0,y,c.Width,73,Mint,10);
             c.Text(z.Name,16,y+22,22,c.Width-203,Ink,true);
             c.Text($"{z.Expansion} · {z.Region} · #{z.Id}",16,y+52,17,c.Width-190,Silver);
             c.Text(z.Tally.Label,c.Width-180,y+36,19,158,z.Tally.Known>0?Mint:Silver,align:1);
@@ -188,6 +193,48 @@ internal sealed partial class Feature
         }
         Pager(c,y,ref browseAt,zones.Length,8);End(c,y+58);
     }
+    private void Gallery(ObsidianCanvas c)
+    {
+        float y=224;
+        var heading=expansion==0?"All expansions":expansions[expansion];
+        var summary=expansion==0?atlas.All:zones.Length==0?null:atlas.Expansion.GetValueOrDefault(zones[0].Version);
+        c.Text($"{heading} · {summary?.Label??"Unverified"} overall · {zones.Length} territories shown",4,y,20,c.Width-8,Ink,true);
+        c.Text("Known completions and missing objectives on each base map. Select to inspect all layers.",4,y+34,17,c.Width-8,Silver);
+        y+=65;
+        const int perPage=6;
+        browseAt=Math.Clamp(browseAt,0,Math.Max(0,(zones.Length-1)/perPage*perPage));
+        int cols=c.Width>=835?3:c.Width>=445?2:1;
+        float cell=(c.Width-12*(cols-1))/cols,side=Math.Min(300,cell-16),height=side+101;
+        int visible=Math.Min(perPage,zones.Length-browseAt);
+        for(int i=0;i<visible;i++)
+        {
+            var z=zones[browseAt+i];
+            float x=(i%cols)*(cell+12),top=y+(i/cols)*(height+12);
+            var tile=c.At(x,top,cell,height);
+            tile.Fill(0,0,cell,height,Panel,10);
+            tile.Edge(0,0,cell,height,z.Id==browse?Mint:Rule,10);
+            tile.Text(z.Name,12,23,20,cell-24,Ink,true);
+            var map=tile.At((cell-side)/2,44,side,side);
+            var area=atlas.Maps.GetValueOrDefault(z.Map);
+            if(area==null || !Texture(map,area))map.Text(area==null?"No base map":"Coordinate view",5,side/2,17,side-10,Muted,align:.5f);
+            if(area!=null)
+            {
+                foreach(var o in z.Entries)
+                {
+                    if(o.At is not {} point || point.Map!=area.Id || o.Reading is not (State.Missing or State.Complete))continue;
+                    map.Dot(point.UV.X*side,point.UV.Y*side,3,Panel);
+                    map.Dot(point.UV.X*side,point.UV.Y*side,2,Tint(o.Reading));
+                }
+            }
+            tile.Text(z.Tally.Label,10,side+65,18,cell-20,z.Tally.Missing>0?Gold:Mint);
+            if(z.Tally.Known>0)tile.Meter(11,side+86,cell-22,(float)z.Tally.Done/z.Tally.Known,Mint);
+            if(tile.Hit("gallery"+z.Id,0,0,cell,height)){Browse(z.Id,z.Id==current);settings.Page=2;SaveSoon();}
+        }
+        y+=((visible+cols-1)/cols)*(height+12);
+        Pager(c,y,ref browseAt,zones.Length,perPage);
+        End(c,y+56);
+    }
+
     private static bool Matches(Objective o,string q) => Match(o.Name,q)||Match(o.Caption,q)||Match(o.Details,q)||o.Item>0 && q==o.Item.ToString();
     private void Search(ObsidianCanvas c,Journal j)
     {

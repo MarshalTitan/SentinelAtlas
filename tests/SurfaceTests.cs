@@ -40,6 +40,7 @@ internal static class SurfaceTests
                             options.Minimized = page > feature.Pages.Length;
                             for (int pass = 0; pass < 2; pass++)
                             {
+                                feature.GridView=pass==1;
                                 ImGui.NewFrame();
                                 var stacks = (ctx.StyleVarStack.Size, ctx.ColorStack.Size, ctx.FontStack.Size, ctx.CurrentWindowStack.Size);
                                 panel.Draw();

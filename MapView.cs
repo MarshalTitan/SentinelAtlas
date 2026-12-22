@@ -8,9 +8,14 @@ namespace SentinelAtlas;
 
 internal sealed partial class Feature
 {
-    private ISharedImmediateTexture? mapTexture;
-    private uint textureId;
-    private long nextTexture;
+    private sealed class MapImage
+    {
+        internal ISharedImmediateTexture? Texture;
+        internal long Retry;
+    }
+    // Shared handles only. Never retain a native wrap after drawing a frame.
+    private readonly Dictionary<uint,MapImage> pictures=[];
+
     private Objective[] markers=[];
     private CancellationTokenSource? routing;
     private Task<List<Vector3>>? path;
@@ -145,20 +150,24 @@ internal sealed partial class Feature
     {
         if(textures==null || area.Texture.Length==0)return false;
         long now=Environment.TickCount64;
-        if(textureId!=area.Id) {mapTexture=null;textureId=area.Id;nextTexture=0;}
-        if(nextTexture>now)return false;
+        if(!pictures.TryGetValue(area.Id,out var image))
+        {
+            if(pictures.Count>=8)pictures.Remove(pictures.First().Key);
+            pictures[area.Id]=image=new();
+        }
+        if(image.Retry>now)return false;
         try
         {
-            mapTexture??=textures.GetFromGame(area.Texture);
-            if(mapTexture.TryGetWrap(out var tex,out var error))
+            image.Texture??=textures.GetFromGame(area.Texture);
+            if(image.Texture.TryGetWrap(out var tex,out var error))
             {
                 map.Draw.AddImageRounded(tex.Handle,map.Origin,map.Point(map.Width,map.Height),Vector2.Zero,Vector2.One,
                     Paint(0xd6d9cd),11*map.Scale);
                 return true;
             }
-            if(error!=null)nextTexture=now+30000;
+            if(error!=null)image.Retry=now+30000;
         }
-        catch {nextTexture=now+30000;}
+        catch {image.Retry=now+30000;}
         return false;
     }
     private void Chart(ObsidianCanvas map,Area area,Journal j)
@@ -223,9 +232,9 @@ internal sealed partial class Feature
         if(current==browse && here?.Map==area.Id)
         {
             var p=here.UV*s;
-            map.Dot(p.X,p.Y,8,0x101c20);
+            map.Dot(p.X,p.Y,8,Panel);
             map.Dot(p.X,p.Y,6,Ink);
-            map.Dot(p.X,p.Y,4,0x3f95fa);
+            map.Dot(p.X,p.Y,4,Mint);
         }
     }
 
