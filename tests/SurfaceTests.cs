@@ -22,7 +22,7 @@ internal static class SurfaceTests
             using var feature = Demo.Create(options);
             using var panel = new SentinelPanel(options, "Sentinel Atlas", feature.Pages, () => { }, feature.Draw) { Open = true };
             foreach (var (width, height, scale) in new[] { (1920, 1080, 1f), (2560, 1440, 1.25f), (3840, 2160, 2f) })
-                foreach (var theme in new[] { 2, 1, 3, 4, 0, 5 })
+                foreach (var theme in new[] { 2, 1, 3, 4, 0, 5, ThemeSpec.LiquidCrystalIndex })
                     foreach (var size in new[] { .85f, 1f, 1.35f })
                     {
                         io.DisplaySize = new Vector2(width, height);
