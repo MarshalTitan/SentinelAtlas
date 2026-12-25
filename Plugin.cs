@@ -185,7 +185,6 @@ internal sealed partial class Feature : IDisposable
         if(disposed)return;
         disposed=true;
         if(framework!=null)framework.Update-=Update;
-        if(pi!=null) nav=new(pi,"SentinelAtlas",()=>client?.TerritoryType??0,()=>objects?.LocalPlayer?.Position,previewOnly:true);
         if(client!=null){client.Logout-=Logout;client.TerritoryChanged-=Travel;}
         planning?.Dispose();ClearRoute();nav?.Dispose();shutdown.Cancel();
         try { loading?.GetAwaiter().GetResult(); } catch { }
