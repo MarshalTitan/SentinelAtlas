@@ -96,6 +96,7 @@ internal sealed partial class Feature : IDisposable
         this.gui=gui;this.unlock=unlock;textures=texture;this.condition=condition;this.objects=objects;this.fates=fates;
         if(!settings.RoutePage){if(settings.Page==7)settings.Page=8;settings.RoutePage=true;SaveSoon();}
         art=texture==null ? new(static()=>default):new(texture,Path.Combine(pi?.AssemblyLocation?.DirectoryName??"", "Assets","Zones","manifest.json"));
+        if(pi!=null) nav=new(pi,"SentinelAtlas",()=>client?.TerritoryType??0,()=>objects?.LocalPlayer?.Position,previewOnly:true);
         if(client!=null){client.Logout+=Logout;client.TerritoryChanged+=Travel;}
         if(framework!=null) framework.Update+=Update;
     }
@@ -124,6 +125,7 @@ internal sealed partial class Feature : IDisposable
     {
         if(disposed)return;
         long now=Environment.TickCount64;
+        nav?.Tick();
         var id=Current;
         if(id!=character)SelectCharacter(id);
         if(saveAt!=0 && now>=saveAt) Flush();
@@ -134,7 +136,7 @@ internal sealed partial class Feature : IDisposable
             else { _ = task.Exception; failed=true; }
             loading=null;
         }
-        if(!Ready) { if(mutualTrip)ForgetTrip(); if(shared!=null)Invalidate();shared=null;here=null;return; }
+        if(!Ready) { if(destination!=null)ClearRoute(); if(mutualTrip)ForgetTrip(); if(shared!=null)Invalidate();shared=null;here=null;return; }
         if(now>=tickAt)
         {
             tickAt=now+1000;
@@ -183,8 +185,9 @@ internal sealed partial class Feature : IDisposable
         if(disposed)return;
         disposed=true;
         if(framework!=null)framework.Update-=Update;
+        if(pi!=null) nav=new(pi,"SentinelAtlas",()=>client?.TerritoryType??0,()=>objects?.LocalPlayer?.Position,previewOnly:true);
         if(client!=null){client.Logout-=Logout;client.TerritoryChanged-=Travel;}
-        planning?.Dispose();ClearRoute();shutdown.Cancel();
+        planning?.Dispose();ClearRoute();nav?.Dispose();shutdown.Cancel();
         try { loading?.GetAwaiter().GetResult(); } catch { }
         shutdown.Dispose();
         Flush();

@@ -1,10 +1,10 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.1.2</Version>
+    <Version>0.1.2.0</Version>
     <Author>MTitan</Author>
     <Name>Sentinel Atlas</Name>
     <Punchline>Explore each territory and track unfinished objectives.</Punchline>
-    <Description>Browse zones, map local objectives and pin discoveries. Use /satlas to open Sentinel Atlas. Works independently of Sentinel Hub.</Description>
+    <Description>Browse objectives and pin discoveries with /satlas. Optional MappingTheRealm 2.0+ previews show walking and flight paths and estimate cross-territory travel. Atlas never starts movement.</Description>
     <RepoUrl>https://github.com/MarshalTitan/SentinelAtlas</RepoUrl>
     <IconUrl>https://raw.githubusercontent.com/MarshalTitan/SentinelAtlas/main/assets/icon.png</IconUrl>
     <Tags>sentinel;utility;atlas</Tags>
@@ -20,7 +20,7 @@
     <Compile Remove="tests/**/*.cs" />
     <InternalsVisibleTo Include="Tests" />
     <None Include="assets/icon.png" CopyToOutputDirectory="PreserveNewest" />
-    <PackageReference Include="MarshalTitan.SentinelCore" Version="[0.9.2]" />
-    <PackageReference Include="MarshalTitan.SentinelCore.UI" Version="[0.9.2]" />
+    <PackageReference Include="MarshalTitan.SentinelCore" Version="[0.10.0]" />
+    <PackageReference Include="MarshalTitan.SentinelCore.UI" Version="[0.10.0]" />
   </ItemGroup>
 </Project>

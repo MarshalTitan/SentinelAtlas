@@ -1,5 +1,13 @@
 # Sentinel Atlas
 
+## Navigation in 0.1.2.0
+
+To enable optional route previews, open **Plugins → Copy Puni.sh repo**, add `https://love.puni.sh/ment.json` in Dalamud and install [MappingTheRealm](https://github.com/PunishXIV/MappingTheRealm) (MTR) 2.0+. Test its connection on the same page. No movement permissions, Hub, or legacy bridge are required.
+
+Choose a map marker and **Preview walk** or **Preview flight**. Flight needs a ready flight mesh. The blue line shows the path at request time. Distance includes height changes. The time estimate uses your **Routes** speed, so adjust it for your travel mode. Check the floor before relying on a marker without known elevation.
+
+For a different territory, **Preview travel** requests an MTR simulation for markers with known elevation. Its estimate depends on unlocks, route policy and navigation data. **Clear** cancels a pending preview. Selecting another marker or changing territory discards the previous result. No preview issues movement, teleport or stop commands.
+
 Explore a territory, find objectives you have yet to complete and pin your next stops. Atlas reads your own game files and character state. It runs independently on Dalamud API 15, with SentinelCore bundled.
 
 Install **Sentinel Atlas** from the [Sentinel Dalamud catalog](https://raw.githubusercontent.com/MarshalTitan/Sentinel/main/repo.json). Enter `/satlas` to open, restore or close it.
@@ -40,7 +48,7 @@ Install **Sentinel Atlas** from the [Sentinel Dalamud catalog](https://raw.githu
 | Sentinel Exchange | A read-only territory offer search through `Sentinel.SentinelExchange.Order.v1` and item lookup |
 | Sentinel Glamour | Outfit search for an item |
 | Sentinel Duo | **Together** reads `Sentinel.SentinelDuo.SharedMissing.v1` only when enabled. Both people need an online connection and applicable sharing permissions. Only a confirmed local gap in a shared category can appear. Peer results stay in memory. |
-| vnavmesh | **Preview** requests an optional, cancellable ground path to a marker in your current territory, drawn on the Atlas map. No movement commands are issued. Floor projection is approximate. |
+| MappingTheRealm | Optional walking, flight and cross-territory previews. Floor projection and travel estimates are approximate. |
 
 For other local plugins, `Sentinel.SentinelAtlas.Locate.v1` accepts a territory ID or search text as a string on the framework thread. A true response means the request was accepted, even if indexing is still in progress. `Sentinel.SentinelAtlas.Summary.v1` provides a short local zone summary.
 

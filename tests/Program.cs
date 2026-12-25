@@ -1,7 +1,16 @@
 using SentinelAtlas;
+using System.Numerics;
 using Newtonsoft.Json;
 int checks=0;
 void Check(bool ok,string label){ if(!ok) throw new Exception(label);checks++;Console.WriteLine("PASS "+label); }
+Check(Feature.PreviewLength(Vector3.Zero,new(3,4,0),[new(3,0,0),new(3,4,0)])==7,"MTR segment distance includes elevation");
+Check(Feature.PreviewLength(Vector3.Zero,Vector3.Zero,[new(0,4,0)])==null,"Reject wrong floor");
+Check(Feature.PreviewLength(Vector3.Zero,Vector3.Zero,[new(float.NaN),Vector3.Zero])==null,"Reject invalid path");
+Check(Feature.PreviewLength(Vector3.Zero,Vector3.Zero,new Vector3[2049])==null,"Bound path memory");
+Check(Feature.TripSummary("""{"Status":"Route","Steps":[{},{}],"EstimatedSeconds":65,"Gil":18}""").Contains("65 s"),"Read simulation estimates");
+Check(Feature.TripSummary("""{"Status":"NoRoute"}""").StartsWith("No route"),"No route means no estimate");
+foreach(var invalid in new[]{"", "broken","[]","{}", """{"Status":"Route","Steps":5}""", """{"Status":"Route","Steps":[{}],"EstimatedSeconds":-5,"Gil":18}"""})
+    Check(Feature.TripSummary(invalid).Contains("unavailable"),"Reject invalid travel reply");
 var options=new Settings();
 Check(options.Theme==SentinelCore.UI.Obsidian.Theme,"Modern 3 default");
 using var fixture=Demo.Create(options);

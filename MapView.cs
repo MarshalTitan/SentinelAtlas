@@ -17,56 +17,135 @@ internal sealed partial class Feature
     private readonly Dictionary<uint,MapImage> pictures=[];
 
     private Objective[] markers=[];
+    // Only native preview calls are exposed here. Core preview mode also refuses
+    // movement, control registration and navigation leases for this instance.
+    private readonly SentinelCore.Navigation.MtrNavigation? nav;
     private CancellationTokenSource? routing;
     private Task<List<Vector3>>? path;
+    private Task<string>? simulation;
     private Objective? destination;
-    private List<Vector2> line=[];
+    private Vector3 routeStart,routeEnd;
+    private uint routeZone,routeMap;
+    private bool flight;
+    private string routeInfo="";
+    private readonly List<Vector2> line=[];
     private void ClearRoute()
     {
         routing?.Cancel();routing?.Dispose();routing=null;
-        path=null;destination=null;line.Clear();
+        path=null;simulation=null;destination=null;line.Clear();routeInfo="";
     }
-    private void Route(Objective target)
+
+    private void Route(Objective target,bool fly=false)
     {
-        if(!Ready || target.Zone!=current || target.At?.Map!=currentMap || target.At==null || objects?.LocalPlayer==null || ipc==null)
-        { Tell("Route preview needs a known marker on your current map.");return; }
+        if(!Ready || target.At is not {} at || target.Zone==0 || objects?.LocalPlayer==null ||
+           client?.TerritoryType!=current || client.MapId!=currentMap)
+        { Tell("Wait for your map and position to load.");return; }
+        if(nav==null || !nav.Compatible) { Tell(nav?.Status??"Install MappingTheRealm 2.0+ for previews.");return; }
+        bool local=target.Zone==current;
+        if(local && at.Map!=currentMap) { Tell("Switch to this marker’s map layer to preview a path.");return; }
+        if(fly && !nav.CanFly || local && !nav.IsReady || nav.Busy) { Tell(nav.Status);return; }
+        if(!local && at.Elevation==null) { Tell("This marker has no verified elevation for a travel estimate.");return; }
         ClearRoute();
         try
         {
-            if (!ipc.GetIpcSubscriber<bool>("vnavmesh.Nav.IsReady").InvokeFunc()) {Tell("vnavmesh has no active mesh.");return;}
-            var here3=objects.LocalPlayer.Position;
-            var at=target.At;
-            var projected=ipc.GetIpcSubscriber<Vector3,bool,float,Vector3?>("vnavmesh.Query.Mesh.PointOnFloor")
-                .InvokeFunc(new(at.World.X,at.Elevation is {} h?h+4:here3.Y+80,at.World.Y),false,6);
-            if(projected is not {} floor || !float.IsFinite(floor.Y)) {Tell("No reachable floor at this marker.");return;}
-            routing=new(TimeSpan.FromSeconds(12));
-            path=ipc.GetIpcSubscriber<Vector3,Vector3,bool,CancellationToken,Task<List<Vector3>>>("vnavmesh.Nav.PathfindCancelable")
-                .InvokeFunc(here3,floor,false,routing.Token);
+            routeStart=objects.LocalPlayer.Position;
+            routeMap=currentMap;routeZone=current;
             destination=target;
-            Tell("Checking walking route. Your character stays under manual control.");
+            flight=fly;
+            routing=new(TimeSpan.FromSeconds(18));
+            if(!local)
+            {
+                routeInfo="Simulating travel · preview only";
+                simulation=nav.Simulate(target.Zone,new(at.World.X,at.Elevation!.Value,at.World.Y),routing.Token);
+                ObserveFailure(simulation);
+                return;
+            }
+            var projected=nav.Floor(new(at.World.X,at.Elevation is {} h?h+4:routeStart.Y+80,at.World.Y),false,6);
+            if(projected is not {} floor || !float.IsFinite(floor.Y) ||
+               !(Vector2.Distance(at.World,new(floor.X,floor.Z))<=6) ||
+               at.Elevation is {} elevation && Math.Abs(elevation-floor.Y)>6)
+            { ClearRoute();Tell("No matching floor verified. Check marker elevation.");return; }
+            if(fly && nav.Landable(floor)==false)
+            { ClearRoute();Tell("No verified landing here. Try the walking preview.");return; }
+            routeEnd=floor;
+            routeInfo="Checking the path · preview only";
+            path=nav.Calculate(routeStart,floor,fly,routing.Token);
+            ObserveFailure(path);
         }
-        catch{ ClearRoute();Tell("Route preview requires a compatible, ready vnavmesh."); }
+        catch{ClearRoute();Tell("Route preview unavailable. "+nav.Status);}
     }
+
+    private static void ObserveFailure(Task task) =>
+        _=task.ContinueWith(t=>{_=t.Exception;},CancellationToken.None,TaskContinuationOptions.OnlyOnFaulted,TaskScheduler.Default);
+
+    // MTR 2.0 TravelHost.Simulation returns a JSON plan and estimated costs.
+    // Display only bounded numeric fields. Never execute or persist its steps.
+    internal static string TripSummary(string? json)
+    {
+        const string unknown="Travel estimate unavailable.";
+        if(json is not {Length:>0 and <=262144})return unknown;
+        try
+        {
+            using var doc=System.Text.Json.JsonDocument.Parse(json);
+            var root=doc.RootElement;
+            if(root.ValueKind!=System.Text.Json.JsonValueKind.Object || !root.TryGetProperty("Status",out var status))return unknown;
+            if(status.GetString()=="NoRoute")return "No route with current unlocks, policy and navigation data.";
+            if(status.GetString()!="Route" || !root.TryGetProperty("Steps",out var steps) ||
+               steps.GetArrayLength() is <1 or >512 || !root.TryGetProperty("EstimatedSeconds",out var time) ||
+               !time.TryGetDouble(out var seconds) || !(seconds is >=0 and <=86400) ||
+               !root.TryGetProperty("Gil",out var fare) || !fare.TryGetUInt32(out uint gil))return unknown;
+            return $"Travel preview · {steps.GetArrayLength()} legs · ~{seconds:F0} s · ~{gil:N0} gil";
+        }
+        catch(Exception e) when(e is System.Text.Json.JsonException or InvalidOperationException) {return unknown;}
+    }
+
+    internal static float? PreviewLength(Vector3 start,Vector3 end,IReadOnlyList<Vector3>? steps)
+    {
+        if(steps is not {Count:>0 and <=2048} || !(Vector3.DistanceSquared(steps[^1],end)<=9))return null;
+        float distance=0;
+        foreach(var p in steps)
+        {
+            distance+=Vector3.Distance(start,p);
+            start=p;
+        }
+        return distance is >=0 and <=20000 ? distance : null;
+    }
+
     private void RouteResult()
     {
         if(destination==null)return;
-        if(!Ready || destination!=selected || destination.At?.Map!=currentMap || !atlas.Maps.TryGetValue(currentMap,out var map))
+        if(!Ready || destination!=selected || destination.At?.Map!=mapId || client?.TerritoryType!=routeZone ||
+           client.MapId!=routeMap || nav?.Compatible!=true || !atlas.Maps.TryGetValue(mapId,out var map))
         {ClearRoute();return;}
-        if(path==null)return;
-        if(!path.IsCompleted && routing?.IsCancellationRequested!=true)return;
-        if(path.IsCompletedSuccessfully && path.Result is {Count:>0 and <=2048} steps)
+        if(routing==null)return;
+        if(routing.IsCancellationRequested) {ClearRoute(); Tell("Preview timed out. Try again when MTR is ready.");return;}
+        if(simulation!=null)
         {
-            if(here!=null)line.Add(here.UV);
-            foreach(var p in steps)
+            if(!simulation.IsCompleted)return;
+            routeInfo=TripSummary(simulation.IsCompletedSuccessfully ? simulation.Result : null);
+        }
+        else if(path!=null)
+        {
+            if(!path.IsCompleted)return;
+            routeInfo="No complete path verified. Check map layer and access.";
+            if(path.IsCompletedSuccessfully && PreviewLength(routeStart,routeEnd,path.Result) is {} yards &&
+               map.FromWorld(routeStart.X,routeStart.Z) is {} origin)
             {
-                if(map.FromWorld(p.X,p.Z) is not {} spot){line.Clear();break;}
-                line.Add(spot.UV);
+                line.Add(origin.UV);
+                foreach(var p in path.Result)
+                {
+                    if(map.FromWorld(p.X,p.Z) is not {} spot){line.Clear();break;}
+                    line.Add(spot.UV);
+                }
+                if(line.Count>=2)
+                {
+                    int speed=Math.Clamp(Book?.Speed??6,1,30);
+                    routeInfo=$"{(flight?"Flight":"Walking")} preview · {yards:F0} yalms · ~{yards/speed:F0} s at {speed} y/s";
+                }
             }
         }
-        if(line.Count<2) Tell("No walking route could be verified.");
-        else Tell("Walking preview only. Confirm the destination and floor.");
-        path=null;
-        routing?.Dispose();routing=null;
+        simulation=null;path=null;
+        routing.Dispose();routing=null;
     }
     private void MapView(ObsidianCanvas c,Journal j,Zone z)
     {
@@ -83,7 +162,7 @@ internal sealed partial class Feature
                 {
                     foreach(var id in z.Maps)
                         if(ImGui.Selectable(atlas.Maps[id].Name+"##"+id,id==mapId))
-                        { mapId=id; selected=null; offset=0; Invalidate(); }
+                        { ClearRoute(); mapId=id; selected=null; offset=0; Invalidate(); }
                 }
                 finally{ImGui.EndCombo();}
             }
@@ -245,15 +324,14 @@ internal sealed partial class Feature
         bool extra=o.Item>0, rank=o.Type==Entry.Rank;
         bool review=!o.Measured && !rank && o.At!=null && current==o.Zone;
         var h=265+(extra||rank?59:0)+(review?59:0);
-        var b=Card(c,0,h,o.Name,ObsidianIcon.Target);
+        var b=Card(c,0,h+(o.At!=null?84:0),o.Name,ObsidianIcon.Target);
         b.Text(o.Caption+" · "+state+" · "+(o.At?.Coords??"No fixed marker"),15,86,19,c.Width-30,Tint(state),true);
         b.Text(o.Details,15,120,19,c.Width-30,Ink);
         b.Text(t==null?"No verified nearby aetheryte":$"Nearest attuned · {t.Name} · {t.At!.Dist(o.At):F0} yalms",15,158,18,c.Width-30,Silver);
         float w=(c.Width-50)/3;
         if(b.Button("pin",j.Pins.Contains(o.Key)?"Unpin":"Pin",12,192,w,45,ObsidianIcon.Star,Gold))Pin(j,o);
         if(o.At!=null && b.Button("open","Map + flag",w+24,192,w,45,color:Mint))Open(o);
-        if(o.At!=null && current==o.Zone && b.Button("route","Preview",2*w+36,192,w,45,hint:"Request a walking path from vnavmesh. No movement."))Route(o);
-        else if((o.At==null || current!=o.Zone) && !o.Measured && !rank && b.Button("check",state==State.Reviewed?"Undo":"Reviewed",2*w+36,192,w,45))
+        if((o.At==null || current!=o.Zone) && !o.Measured && !rank && b.Button("check",state==State.Reviewed?"Undo":"Reviewed",2*w+36,192,w,45))
         { if(!j.Reviewed.Remove(o.Key))j.Reviewed.Add(o.Key);Changed(); }
         if(review && b.Button("checked",state==State.Reviewed?"Undo review":"Mark reviewed",12,h-70,184,43))
         { if(!j.Reviewed.Remove(o.Key))j.Reviewed.Add(o.Key);Changed(); }
@@ -269,6 +347,16 @@ internal sealed partial class Feature
             b.Text(Zone?.Shared?.Label??(n==0?"Manual rank · unknown":$"Manual rank · {n} / {Zone!.MaxRank}"),15,275,19,c.Width-220,Silver);
             if(Zone?.Shared==null && b.Button("rank","Change rank",c.Width-189,250,173,45))
             {n=(n+1)%(Zone!.MaxRank+1);j.SharedRanks[o.Zone]=n;Changed();}
+        }
+        if(o.At!=null)
+        {
+            bool local=current==o.Zone;
+            if(b.Button("route",local?"Preview walk":"Preview travel",12,h-8,w+24,40,
+                hint:"MappingTheRealm preview only. Your character stays under manual control.")) Route(o);
+            if(local && nav?.CanFly==true && b.Button("air","Preview flight",w+48,h-8,w+24,40))Route(o,true);
+            if(destination!=null && b.Button("cancel-route","Clear",2*w+84,h-8,w-48,40)) ClearRoute();
+            b.Text(destination==o ? routeInfo : "Optional MTR preview only · no movement",15,h+56,17,c.Width-30,Silver);
+            h+=84;
         }
         return h;
     }
