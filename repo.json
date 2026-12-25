@@ -4,7 +4,7 @@
     "Name": "Sentinel Atlas",
     "InternalName": "SentinelAtlas",
     "AssemblyVersion": "0.1.2.0",
-    "Description": "Browse zones, map local objectives and pin discoveries. Use /satlas to open Sentinel Atlas. Works independently of Sentinel Hub.",
+    "Description": "Browse objectives and pin discoveries with /satlas. Optional MappingTheRealm 2.0+ previews show walking and flight paths and estimate cross-territory travel. Atlas never starts movement.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/MarshalTitan/SentinelAtlas",
     "Tags": [
