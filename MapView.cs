@@ -40,7 +40,7 @@ internal sealed partial class Feature
         if(!Ready || target.At is not {} at || target.Zone==0 || objects?.LocalPlayer==null ||
            client?.TerritoryType!=current || client.MapId!=currentMap)
         { Tell("Wait for your map and position to load.");return; }
-        if(nav==null || !nav.Compatible) { Tell(nav?.Status??"Install MappingTheRealm 2.0+ for previews.");return; }
+        if(nav==null || !nav.Compatible) { Tell(nav?.Status??"Preview status unavailable. Check MappingTheRealm on the Plugins page.");return; }
         bool local=target.Zone==current;
         if(local && at.Map!=currentMap) { Tell("Switch to this marker’s map layer to preview a path.");return; }
         if(fly && !nav.CanFly || local && !nav.IsReady || nav.Busy) { Tell(nav.Status);return; }

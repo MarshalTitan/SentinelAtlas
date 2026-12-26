@@ -1,8 +1,10 @@
 # Sentinel Atlas
 
-## Navigation in 0.1.2.0
+## MappingTheRealm in 0.1.2.1
 
-To enable optional route previews, open **Plugins → Copy Puni.sh repo**, add `https://love.puni.sh/ment.json` in Dalamud and install [MappingTheRealm](https://github.com/PunishXIV/MappingTheRealm) (MTR) 2.0+. Test its connection on the same page. No movement permissions, Hub, or legacy bridge are required.
+Atlas can preview walking and flight routes without moving your character. Use **Test MTR** on the card to refresh its connection status. Hub and the compatibility bridge are optional.
+
+Open **Plugins → MappingTheRealm**. If MTR is missing, use **Copy Puni.sh repository** to add `https://love.puni.sh/ment.json` to Dalamud and install [MappingTheRealm](https://github.com/PunishXIV/MappingTheRealm) 2.0 or later. Once installed, the card shows **Open Settings** and indicates when MTR needs enabling or updating in Dalamud.
 
 Choose a map marker and **Preview walk** or **Preview flight**. Flight needs a ready flight mesh. The blue line shows the path at request time. Distance includes height changes. The time estimate uses your **Routes** speed, so adjust it for your travel mode. Check the floor before relying on a marker without known elevation.
 

@@ -312,10 +312,9 @@ internal sealed partial class Feature
             }
             catch {installed=loaded=null;}
         }
-        if(c.Button("mtr-copy","Copy Puni.sh repo",6,109,225,42,color:Mint))
-            ImGui.SetClipboardText(SentinelCore.Navigation.MtrNavigation.Repository);
-        if(c.Button("mtr-test","Test MTR",243,109,152,42))nav?.Refresh();
-        c.Cursor(0,163);
+        c.Cursor(0,109);
+        SentinelCore.Navigation.MtrDependency.Draw(ipc,c.Scale,
+            "Optional walking, flight and cross-territory previews. Atlas never moves your character.",nav:nav);
         void Row(string id,string hint)
         {
             bool on=loaded?.Contains(id)==true;
@@ -330,7 +329,6 @@ internal sealed partial class Feature
         Row("SentinelGoals","Match planned materials and open achievement roadmaps.");
         Row("SentinelLeves","Match shared levequest needs when provided.");
         Row("SentinelAzure","Review acquisition methods for Blue Magic stops.");
-        Row("MappingTheRealm",$"Puni.sh · MTR 2.0+ · optional previews only. {nav?.Version} · IPC {nav?.ApiVersion} · {nav?.Status} {nav?.Error}");
         float y=(ImGui.GetCursorScreenPos().Y-c.Origin.Y)/c.Scale+24;
         c.Text(atlas.Unavailable.Count>0?"Unavailable layers · "+string.Join(", ",atlas.Unavailable):"Map markers require a known position. Missing coordinates are never guessed.",
             4,y,18,c.Width-8,atlas.Unavailable.Count==0?Silver:Gold);
