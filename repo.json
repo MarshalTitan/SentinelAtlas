@@ -3,7 +3,7 @@
     "Author": "MTitan",
     "Name": "Sentinel Atlas",
     "InternalName": "SentinelAtlas",
-    "AssemblyVersion": "0.1.2.0",
+    "AssemblyVersion": "0.1.2.1",
     "Description": "Browse objectives and pin discoveries with /satlas. Optional MappingTheRealm 2.0+ previews show walking and flight paths and estimate cross-territory travel. Atlas never starts movement.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/MarshalTitan/SentinelAtlas",
@@ -20,12 +20,12 @@
     "IconUrl": "https://raw.githubusercontent.com/MarshalTitan/SentinelAtlas/main/assets/icon.png",
     "Punchline": "Explore each territory and track unfinished objectives.",
     "AcceptsFeedback": true,
-    "TestingAssemblyVersion": "0.1.2.0",
+    "TestingAssemblyVersion": "0.1.2.1",
     "TestingDalamudApiLevel": 15,
     "SupportsProfiles": true,
-    "DownloadLinkInstall": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.2.0/SentinelAtlas.zip",
-    "DownloadLinkUpdate": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.2.0/SentinelAtlas.zip",
-    "DownloadLinkTesting": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.2.0/SentinelAtlas.zip",
-    "LastUpdate": 1798241753
+    "DownloadLinkInstall": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.2.1/SentinelAtlas.zip",
+    "DownloadLinkUpdate": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.2.1/SentinelAtlas.zip",
+    "DownloadLinkTesting": "https://github.com/MarshalTitan/SentinelAtlas/releases/download/v0.1.2.1/SentinelAtlas.zip",
+    "LastUpdate": 1798250968
   }
 ]
